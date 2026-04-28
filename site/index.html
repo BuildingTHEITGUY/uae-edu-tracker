@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;--bg2:#10162a;--bg3:#151d35;
+  --border:#1e2d50;--border2:#2a3f6e;
+  --text:#e8eef8;--text2:#8fa3cc;--text3:#4d6494;
+  --urgent:#ff4444;--urgbg:rgba(255,68,68,.1);--urgborder:rgba(255,68,68,.3);
+  --plan:#f5a623;--planbg:rgba(245,166,35,.1);--planborder:rgba(245,166,35,.3);
+  --radar:#22c55e;--radarbg:rgba(34,197,94,.1);--radarborder:rgba(34,197,94,.3);
+  --expired:#4d6494;--expbg:rgba(30,45,80,.5);--expborder:#1e2d50;
+  --accent:#3b82f6;--accentbg:rgba(59,130,246,.15);
+  --gold:#f5a623;
+  font-family:'Sora',sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,#0a0e1a 0%,#0d1530 50%,#0a1428 100%);border-bottom:1px solid var(--border);padding:28px 32px 24px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(59,130,246,.08) 0%,transparent 70%);pointer-events:none}
+.header::after{content:'';position:absolute;bottom:-80px;left:40%;width:200px;height:200px;background:radial-gradient(circle,rgba(245,166,35,.05) 0%,transparent 70%);pointer-events:none}
+.logo-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#1a3a6e,#2a5bbf);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(59,130,246,.4);flex-shrink:0}
+.site-title{font-size:22px;font-weight:700;letter-spacing:-.5px;color:#fff}
+.site-sub{font-size:13px;color:var(--text3);margin-top:2px;letter-spacing:.3px}
+.ae-flag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);background:rgba(255,255,255,.04);border:1px solid var(--border);padding:3px 10px;border-radius:20px;margin-top:10px}
+.ae-flag span{display:inline-block;width:14px;height:10px;background:linear-gradient(to bottom,#00732F 33%,#fff 33% 66%,#000 66%);border-radius:2px}
+
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat{background:var(--bg);padding:14px 20px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.stat-label{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.8px}
+.stat.urgent .stat-num{color:var(--urgent)}
+.stat.plan .stat-num{color:var(--plan)}
+.stat.radar .stat-num{color:var(--radar)}
+.stat.expired .stat-num{color:var(--expired)}
+
+.toolbar{display:flex;align-items:center;gap:10px;padding:16px 24px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:13px;padding:8px 14px 8px 36px;border-radius:8px;outline:none;font-family:'Sora',sans-serif}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap}
+.chip:hover{border-color:var(--border2);background:var(--bg2)}
+.chip.active-urgent{background:var(--urgbg);border-color:var(--urgborder);color:var(--urgent)}
+.chip.active-plan{background:var(--planbg);border-color:var(--planborder);color:var(--plan)}
+.chip.active-radar{background:var(--radarbg);border-color:var(--radarborder);color:var(--radar)}
+.chip.active-expired{background:var(--expbg);border-color:var(--expborder);color:var(--expired)}
+.chip.active-all{background:var(--accentbg);border-color:rgba(59,130,246,.4);color:var(--accent)}
+
+.profile-bar{padding:12px 24px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.profile-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.ptag{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .2s}
+.ptag:hover{border-color:var(--accent);color:var(--accent)}
+.ptag.active{background:var(--accentbg);border-color:rgba(59,130,246,.5);color:var(--accent)}
+
+.feed{padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.loading{padding:50px 20px;text-align:center;color:var(--text3)}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--accent);margin:0 auto 10px;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{margin:16px 24px;background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.25);border-radius:10px;padding:14px 16px;color:#ffb4b4;font-size:13px;display:none}
+.error-box strong{color:#ffd1d1}
+.error-actions{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.card{background:var(--bg2);border-radius:12px;padding:18px 20px;border:1px solid var(--border);transition:border-color .2s,background .2s;cursor:pointer;position:relative;overflow:hidden}
+.card:hover{border-color:var(--border2);background:var(--bg3)}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.card.urgent::before{background:var(--urgent)}
+.card.plan::before{background:var(--plan)}
+.card.radar::before{background:var(--radar)}
+.card.expired::before{background:var(--expired);opacity:.5}
+.card-top{display:flex;align-items:flex-start;gap:14px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.badge-dot{width:7px;height:7px;border-radius:50%}
+.badge.urgent{background:var(--urgbg);border:1px solid var(--urgborder);color:var(--urgent)}
+.badge.plan{background:var(--planbg);border:1px solid var(--planborder);color:var(--plan)}
+.badge.radar{background:var(--radarbg);border:1px solid var(--radarborder);color:var(--radar)}
+.badge.expired{background:var(--expbg);border:1px solid var(--expborder);color:var(--expired)}
+.badge.urgent .badge-dot{background:var(--urgent)}
+.badge.plan .badge-dot{background:var(--plan)}
+.badge.radar .badge-dot{background:var(--radar)}
+.badge.expired .badge-dot{background:var(--expired)}
+.card-content{flex:1;min-width:0}
+.card-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:6px}
+.card-body{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+.card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta-tag{background:rgba(255,255,255,.04);border:1px solid var(--border);padding:3px 9px;border-radius:5px;font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.meta-source{font-size:11px;color:var(--accent);font-weight:500}
+.meta-date{font-size:11px;color:var(--text3);margin-left:auto}
+.deadline-pill{display:inline-flex;align-items:center;gap:4px;background:var(--urgbg);border:1px solid var(--urgborder);color:var(--urgent);font-size:11px;font-weight:600;padding:3px 9px;border-radius:5px;font-family:'IBM Plex Mono',monospace}
+.no-results{text-align:center;padding:60px 20px;color:var(--text3);font-size:14px}
+.update-ticker{background:rgba(59,130,246,.07);border-bottom:1px solid rgba(59,130,246,.2);padding:8px 24px;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--radar);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.section-group{margin-bottom:4px}
+.section-heading{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);padding:8px 24px 4px;font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-row">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="site-title">UAE Education Change Tracker</div>
+      <div class="site-sub">Live regulatory & policy updates for the education sector</div>
+    </div>
+  </div>
+  <div class="ae-flag"><span></span> United Arab Emirates — Higher Secondary & University</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat urgent"><div class="stat-num" id="cnt-urgent">0</div><div class="stat-label">🔴 Urgent</div></div>
+  <div class="stat plan"><div class="stat-num" id="cnt-plan">0</div><div class="stat-label">🟡 Plan Now</div></div>
+  <div class="stat radar"><div class="stat-num" id="cnt-radar">0</div><div class="stat-label">🟢 On Radar</div></div>
+  <div class="stat expired"><div class="stat-num" id="cnt-expired">0</div><div class="stat-label">⚫ Expired</div></div>
+</div>
+
+<div class="update-ticker">
+  <div class="pulse"></div>
+  <span>Auto-updates every 4 hours · Last sync: <span id="last-sync">a few seconds ago</span> · Data from MoE, CAA, KHDA, ADEK, WAM</span>
+</div>
+
+<div class="profile-bar">
+  <span class="profile-label">My profile:</span>
+  <span class="ptag active" data-prof="all">All institutions</span>
+  <span class="ptag" data-prof="federal">Federal university</span>
+  <span class="ptag" data-prof="private">Private university</span>
+  <span class="ptag" data-prof="khda">KHDA (Dubai)</span>
+  <span class="ptag" data-prof="adek">ADEK (Abu Dhabi)</span>
+  <span class="ptag" data-prof="k12">Higher secondary / K-12</span>
+</div>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="Search updates, policies, deadlines…" oninput="render()">
+  </div>
+  <div class="filter-chips">
+    <span class="chip active-all" data-filter="all" onclick="setFilter('all')">All</span>
+    <span class="chip" data-filter="urgent" onclick="setFilter('urgent')">🔴 Urgent</span>
+    <span class="chip" data-filter="plan" onclick="setFilter('plan')">🟡 Plan Now</span>
+    <span class="chip" data-filter="radar" onclick="setFilter('radar')">🟢 On Radar</span>
+    <span class="chip" data-filter="expired" onclick="setFilter('expired')">⚫ Expired</span>
+  </div>
+</div>
+
+<div id="error" class="error-box"></div>
+
+<div id="feed" class="feed"></div>
+
+<script>
+const API_BASE = 'https://uae-edu-tracker-worker.buildingtheitguy.workers.dev';
+const UPDATES_URL = `${API_BASE}/api/updates`;
+
+let DATA = [];
+let loading = true;
+let loadError = null;
+
+let activeFilter='all', activeProf='all';
+
+function setError(msg){
+  const el=document.getElementById('error');
+  if(!msg){
+    el.style.display='none';
+    el.innerHTML='';
+    return;
+  }
+  el.style.display='block';
+  el.innerHTML = `
+    <strong>Couldn’t load updates.</strong><div style="margin-top:6px;line-height:1.5;color:#ffcccc">${escapeHtml(msg)}</div>
+    <div class="error-actions">
+      <button class="btn" onclick="loadData()">Retry</button>
+      <a class="btn" href="${UPDATES_URL}" target="_blank" rel="noreferrer">Open API</a>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  return (s||'').toString().replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+async function loadData(){
+  loading = true;
+  loadError = null;
+  setError(null);
+  render();
+  try{
+    const res = await fetch(UPDATES_URL, { headers: { 'Accept': 'application/json' } });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    DATA = Array.isArray(json.items) ? json.items : [];
+    document.getElementById('last-sync').textContent = json.lastSync ? new Date(json.lastSync).toLocaleString() : 'unknown';
+  }catch(err){
+    loadError = err?.message || 'Unknown error';
+    setError(loadError);
+    DATA = [];
+  }finally{
+    loading = false;
+    render();
+  }
+}
+
+function setFilter(f){
+  activeFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.className='chip';
+    if(c.dataset.filter===f) c.classList.add('active-'+f);
+  });
+  render();
+}
+
+document.querySelectorAll('.ptag').forEach(p=>{
+  p.addEventListener('click',()=>{
+    document.querySelectorAll('.ptag').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    activeProf=p.dataset.prof;
+    render();
+  });
+});
+
+function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const feed=document.getElementById('feed');
+  if(loading){
+    feed.innerHTML = `<div class="loading"><div class="spinner"></div>Loading updates…</div>`;
+    document.getElementById('cnt-urgent').textContent='0';
+    document.getElementById('cnt-plan').textContent='0';
+    document.getElementById('cnt-radar').textContent='0';
+    document.getElementById('cnt-expired').textContent='0';
+    return;
+  }
+  if(loadError){
+    feed.innerHTML = `<div class="no-results">No data loaded yet.</div>`;
+    document.getElementById('cnt-urgent').textContent='0';
+    document.getElementById('cnt-plan').textContent='0';
+    document.getElementById('cnt-radar').textContent='0';
+    document.getElementById('cnt-expired').textContent='0';
+    return;
+  }
+
+  let items=DATA.filter(d=>{
+    if(activeFilter!=='all'&&d.urgency!==activeFilter) return false;
+    if(activeProf!=='all'&&!d.prof.includes(activeProf)&&!d.prof.includes('all')) return false;
+    const body=(d.body||'').toLowerCase();
+    const tags=(d.tags||[]).join(' ').toLowerCase();
+    if(q&&!d.title.toLowerCase().includes(q)&&!body.includes(q)&&!tags.includes(q)) return false;
+    return true;
+  });
+  const order=['urgent','plan','radar','expired'];
+  items.sort((a,b)=>order.indexOf(a.urgency)-order.indexOf(b.urgency));
+  document.getElementById('cnt-urgent').textContent=DATA.filter(d=>d.urgency==='urgent').length;
+  document.getElementById('cnt-plan').textContent=DATA.filter(d=>d.urgency==='plan').length;
+  document.getElementById('cnt-radar').textContent=DATA.filter(d=>d.urgency==='radar').length;
+  document.getElementById('cnt-expired').textContent=DATA.filter(d=>d.urgency==='expired').length;
+  const labels={urgent:'🔴 Urgent — action required',plan:'🟡 Plan Now — review within 90–180 days',radar:'🟢 On Radar — informational',expired:'⚫ Expired — for reference'};
+  if(!items.length){feed.innerHTML='<div class="no-results">No updates match your current filters.</div>';return;}
+  let html='', lastUrgency='';
+  items.forEach(d=>{
+    if(d.urgency!==lastUrgency){html+=`<div class="section-heading">${labels[d.urgency]}</div>`;lastUrgency=d.urgency;}
+    html+=`<div class="card ${d.urgency}" onclick="window.open('${(d.link||'').replace(/'/g,"\\'")}', '_blank')">
+      <div class="card-top">
+        <span class="badge ${d.urgency}"><span class="badge-dot"></span>${{urgent:'URGENT',plan:'PLAN NOW',radar:'ON RADAR',expired:'EXPIRED'}[d.urgency]}</span>
+        <div class="card-content">
+          <div class="card-title">${d.title}</div>
+          <div class="card-body">${d.body}</div>
+          <div class="card-meta">
+            <span class="meta-source">${d.source}</span>
+            ${d.tags.map(t=>`<span class="meta-tag">${t}</span>`).join('')}
+            ${d.deadline?`<span class="deadline-pill">⏰ ${d.deadline}</span>`:''}
+            <span class="meta-date">${d.date}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  feed.innerHTML=html;
+}
+
+loadData();
+</script>
+</body>
+</html>

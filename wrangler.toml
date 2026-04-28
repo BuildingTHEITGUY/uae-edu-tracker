@@ -1,0 +1,28 @@
+# wrangler.toml — Cloudflare Worker configuration
+# UAE Education Change Tracker — Worker
+
+name = "uae-edu-tracker-worker"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+# ── KV Namespace ──────────────────────────────────────────────────────────────
+# After running `wrangler kv:namespace create EDU_KV`, paste the IDs below.
+[[kv_namespaces]]
+binding  = "EDU_KV"
+id       = "7c4c817dfc13449bb5f67d744a71db2d"             # production KV ID
+preview_id = "eb3e67e83fb44fef946ccc1502b53810"   # preview/dev KV ID
+
+# ── Cron Triggers ─────────────────────────────────────────────────────────────
+# Runs the scraper every 4 hours
+[triggers]
+crons = ["0 */4 * * *"]
+
+# ── Environment Variables (non-secret) ───────────────────────────────────────
+[vars]
+ENVIRONMENT = "production"
+
+# ── Secrets (set via CLI, never stored here) ─────────────────────────────────
+# Run this command once to set the refresh secret:
+#   wrangler secret put REFRESH_SECRET
+# Then enter a long random string when prompted.
+# This protects the POST /api/refresh endpoint.

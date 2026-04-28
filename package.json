@@ -1,0 +1,15 @@
+{
+  "name": "uae-edu-tracker-worker",
+  "version": "1.0.0",
+  "description": "UAE Education Change Tracker — Cloudflare Worker backend",
+  "private": true,
+  "scripts": {
+    "dev":     "wrangler dev",
+    "deploy":  "wrangler deploy",
+    "tail":    "wrangler tail",
+    "kv:create": "wrangler kv:namespace create EDU_KV"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
