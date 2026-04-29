@@ -1,290 +1,664 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0a0e1a;--bg2:#10162a;--bg3:#151d35;
-  --border:#1e2d50;--border2:#2a3f6e;
-  --text:#e8eef8;--text2:#8fa3cc;--text3:#4d6494;
-  --urgent:#ff4444;--urgbg:rgba(255,68,68,.1);--urgborder:rgba(255,68,68,.3);
-  --plan:#f5a623;--planbg:rgba(245,166,35,.1);--planborder:rgba(245,166,35,.3);
-  --radar:#22c55e;--radarbg:rgba(34,197,94,.1);--radarborder:rgba(34,197,94,.3);
-  --expired:#4d6494;--expbg:rgba(30,45,80,.5);--expborder:#1e2d50;
-  --accent:#3b82f6;--accentbg:rgba(59,130,246,.15);
-  --gold:#f5a623;
-  font-family:'Sora',sans-serif;
-}
-body{background:var(--bg);color:var(--text);min-height:100vh}
-.header{background:linear-gradient(135deg,#0a0e1a 0%,#0d1530 50%,#0a1428 100%);border-bottom:1px solid var(--border);padding:28px 32px 24px;position:relative;overflow:hidden}
-.header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(59,130,246,.08) 0%,transparent 70%);pointer-events:none}
-.header::after{content:'';position:absolute;bottom:-80px;left:40%;width:200px;height:200px;background:radial-gradient(circle,rgba(245,166,35,.05) 0%,transparent 70%);pointer-events:none}
-.logo-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#1a3a6e,#2a5bbf);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(59,130,246,.4);flex-shrink:0}
-.site-title{font-size:22px;font-weight:700;letter-spacing:-.5px;color:#fff}
-.site-sub{font-size:13px;color:var(--text3);margin-top:2px;letter-spacing:.3px}
-.ae-flag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);background:rgba(255,255,255,.04);border:1px solid var(--border);padding:3px 10px;border-radius:20px;margin-top:10px}
-.ae-flag span{display:inline-block;width:14px;height:10px;background:linear-gradient(to bottom,#00732F 33%,#fff 33% 66%,#000 66%);border-radius:2px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAE Education Change Tracker</title>
+  <meta name="description" content="Live UAE education policy and regulatory updates." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
-.stat{background:var(--bg);padding:14px 20px;text-align:center}
-.stat-num{font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace}
-.stat-label{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.8px}
-.stat.urgent .stat-num{color:var(--urgent)}
-.stat.plan .stat-num{color:var(--plan)}
-.stat.radar .stat-num{color:var(--radar)}
-.stat.expired .stat-num{color:var(--expired)}
+    :root{
+      --bg:#0d1117; --nav:#161b22; --surf:#161b22; --surf2:#1c2128;
+      --bdr:#30363d; --bdr2:#21262d;
+      --text:#e6edf3; --muted:#8b949e; --dim:#484f58; --accent:#58a6ff;
 
-.toolbar{display:flex;align-items:center;gap:10px;padding:16px 24px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap}
-.search-wrap{flex:1;min-width:180px;position:relative}
-.search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:13px;padding:8px 14px 8px 36px;border-radius:8px;outline:none;font-family:'Sora',sans-serif}
-.search-wrap input:focus{border-color:var(--accent)}
-.search-wrap input::placeholder{color:var(--text3)}
-.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
-.filter-chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap}
-.chip:hover{border-color:var(--border2);background:var(--bg2)}
-.chip.active-urgent{background:var(--urgbg);border-color:var(--urgborder);color:var(--urgent)}
-.chip.active-plan{background:var(--planbg);border-color:var(--planborder);color:var(--plan)}
-.chip.active-radar{background:var(--radarbg);border-color:var(--radarborder);color:var(--radar)}
-.chip.active-expired{background:var(--expbg);border-color:var(--expborder);color:var(--expired)}
-.chip.active-all{background:var(--accentbg);border-color:rgba(59,130,246,.4);color:var(--accent)}
+      --urgent:#ff7b72; --urgent-bg:rgba(255,123,114,.12); --urgent-bdr:rgba(255,123,114,.30);
+      --plan:#e3b341;   --plan-bg:rgba(227,179,65,.12);   --plan-bdr:rgba(227,179,65,.30);
+      --radar:#3fb950;  --radar-bg:rgba(63,185,80,.12);   --radar-bdr:rgba(63,185,80,.30);
+      --exp:#8b949e;    --exp-bg:rgba(139,148,158,.10);   --exp-bdr:rgba(139,148,158,.22);
 
-.profile-bar{padding:12px 24px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.profile-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
-.ptag{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .2s}
-.ptag:hover{border-color:var(--accent);color:var(--accent)}
-.ptag.active{background:var(--accentbg);border-color:rgba(59,130,246,.5);color:var(--accent)}
+      --r:10px;
+      --f:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      --fd:'Chakra Petch',system-ui,sans-serif;
+      --fm:'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
 
-.feed{padding:20px 24px;display:flex;flex-direction:column;gap:10px}
-.loading{padding:50px 20px;text-align:center;color:var(--text3)}
-.spinner{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--accent);margin:0 auto 10px;animation:spin 0.9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.error-box{margin:16px 24px;background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.25);border-radius:10px;padding:14px 16px;color:#ffb4b4;font-size:13px;display:none}
-.error-box strong{color:#ffd1d1}
-.error-actions{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
-.btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer}
-.btn:hover{border-color:var(--accent)}
-.card{background:var(--bg2);border-radius:12px;padding:18px 20px;border:1px solid var(--border);transition:border-color .2s,background .2s;cursor:pointer;position:relative;overflow:hidden}
-.card:hover{border-color:var(--border2);background:var(--bg3)}
-.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
-.card.urgent::before{background:var(--urgent)}
-.card.plan::before{background:var(--plan)}
-.card.radar::before{background:var(--radar)}
-.card.expired::before{background:var(--expired);opacity:.5}
-.card-top{display:flex;align-items:flex-start;gap:14px}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;margin-top:1px}
-.badge-dot{width:7px;height:7px;border-radius:50%}
-.badge.urgent{background:var(--urgbg);border:1px solid var(--urgborder);color:var(--urgent)}
-.badge.plan{background:var(--planbg);border:1px solid var(--planborder);color:var(--plan)}
-.badge.radar{background:var(--radarbg);border:1px solid var(--radarborder);color:var(--radar)}
-.badge.expired{background:var(--expbg);border:1px solid var(--expborder);color:var(--expired)}
-.badge.urgent .badge-dot{background:var(--urgent)}
-.badge.plan .badge-dot{background:var(--plan)}
-.badge.radar .badge-dot{background:var(--radar)}
-.badge.expired .badge-dot{background:var(--expired)}
-.card-content{flex:1;min-width:0}
-.card-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:6px}
-.card-body{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px}
-.card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.meta-tag{background:rgba(255,255,255,.04);border:1px solid var(--border);padding:3px 9px;border-radius:5px;font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
-.meta-source{font-size:11px;color:var(--accent);font-weight:500}
-.meta-date{font-size:11px;color:var(--text3);margin-left:auto}
-.deadline-pill{display:inline-flex;align-items:center;gap:4px;background:var(--urgbg);border:1px solid var(--urgborder);color:var(--urgent);font-size:11px;font-weight:600;padding:3px 9px;border-radius:5px;font-family:'IBM Plex Mono',monospace}
-.no-results{text-align:center;padding:60px 20px;color:var(--text3);font-size:14px}
-.update-ticker{background:rgba(59,130,246,.07);border-bottom:1px solid rgba(59,130,246,.2);padding:8px 24px;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace}
-.pulse{width:7px;height:7px;border-radius:50%;background:var(--radar);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.section-group{margin-bottom:4px}
-.section-heading{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);padding:8px 24px 4px;font-family:'IBM Plex Mono',monospace}
-</style>
+    body{
+      font-family: var(--f);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .topnav{
+      background: var(--nav);
+      border-bottom: 1px solid var(--bdr);
+      height: 56px;
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--fd);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-badge{
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(88,166,255,.14);
+      border: 1px solid rgba(88,166,255,.28);
+      font-size: 14px;
+    }
+    .toplinks{ display: flex; align-items: center; gap: 1rem; }
+    .toplinks a{
+      font-family: var(--fm);
+      font-size: .78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .15s;
+    }
+    .toplinks a:hover{ color: var(--accent); }
+
+    .page{ max-width: 1200px; margin: 0 auto; padding: 2.25rem 1.25rem 4rem; }
+
+    .hero{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--bdr);
+    }
+    .hero-left{ display: flex; align-items: center; gap: 1rem; }
+    .flag{
+      width: 40px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--bdr2);
+      background:
+        linear-gradient(to right, #d11f2f 0 28%, transparent 28%),
+        linear-gradient(to bottom, #00732F 33%, #fff 33% 66%, #000 66%);
+      box-shadow: 0 0 0 1px rgba(0,0,0,.18) inset;
+      flex-shrink: 0;
+    }
+    .hero-title{
+      font-family: var(--fd);
+      font-size: 2.05rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: .25rem;
+    }
+    .hero-sub{ font-family: var(--fm); font-size: .9rem; color: var(--muted); }
+    .hero-right{ display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; }
+    .pill{
+      font-family: var(--fm);
+      font-size: .78rem;
+      color: var(--muted);
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 8px;
+      padding: .4rem .75rem;
+    }
+    .live{ display: flex; align-items: center; gap: .5rem; font-family: var(--fm); font-size: .75rem; color: var(--radar); }
+    .dot{ width: 8px; height: 8px; border-radius: 50%; background: var(--radar); box-shadow: 0 0 8px var(--radar); animation: pulse 2s infinite; }
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+    .stats{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.25rem 0; }
+    .stat-card{
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: var(--r);
+      padding: 1.05rem 1.15rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .1s, border-color .15s, background .15s;
+    }
+    .stat-card:hover{ transform: translateY(-2px); border-color: rgba(88,166,255,.55); background: var(--surf2); }
+    .stat-card.active{ border-color: var(--accent); background: var(--surf2); }
+    .stat-num{ font-family: var(--fd); font-size: 2.35rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: .35rem; }
+    .stat-lbl{ font-family: var(--fm); font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .stat-card.u .stat-num{ color: var(--urgent); }
+    .stat-card.p .stat-num{ color: var(--plan); }
+    .stat-card.r .stat-num{ color: var(--radar); }
+    .stat-card.e .stat-num{ color: var(--muted); }
+
+    .controls{ display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
+    .fbtn{
+      font-family: var(--fm);
+      font-size: .82rem;
+      font-weight: 600;
+      padding: .5rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--bdr);
+      background: var(--surf);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .fbtn:hover{ color: var(--text); border-color: rgba(88,166,255,.55); }
+    .fbtn.active{ background: var(--accent); border-color: var(--accent); color: #0d1117; }
+    .toggle{ display: flex; align-items: center; gap: .5rem; font-family: var(--fm); font-size: .78rem; color: var(--muted); user-select: none; margin-left: .15rem; }
+    .toggle input{ width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .search-wrap{ margin-left: auto; position: relative; min-width: 260px; flex: 1; }
+    .search-wrap::before{ content: '⌕'; position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none; }
+    .search-input{
+      width: 100%;
+      font-family: var(--fm);
+      font-size: .85rem;
+      padding: .55rem 1rem .55rem 2.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--bdr);
+      background: var(--surf);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+    }
+    .search-input:focus{ border-color: var(--accent); }
+    .search-input::placeholder{ color: var(--dim); }
+
+    .profiles{ display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+    .ptag{
+      font-family: var(--fm);
+      font-size: .74rem;
+      padding: .35rem .75rem;
+      border-radius: 8px;
+      border: 1px solid var(--bdr2);
+      background: rgba(139,148,158,.06);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .ptag:hover{ border-color: rgba(88,166,255,.55); color: var(--text); }
+    .ptag.active{ background: rgba(88,166,255,.12); border-color: rgba(88,166,255,.35); color: var(--accent); }
+
+    .error-box{
+      margin: 0 0 1rem;
+      background: rgba(255,123,114,.10);
+      border: 1px solid rgba(255,123,114,.25);
+      border-radius: var(--r);
+      padding: .9rem 1rem;
+      color: #ffd1cf;
+      display: none;
+    }
+    .error-actions{ margin-top: .75rem; display: flex; gap: .6rem; flex-wrap: wrap; }
+    .btn{
+      font-family: var(--fm);
+      font-size: .78rem;
+      border: 1px solid var(--bdr);
+      background: var(--surf);
+      color: var(--text);
+      padding: .45rem .75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn:hover{ border-color: rgba(88,166,255,.55); }
+
+    .count{ font-family: var(--fm); font-size: .82rem; color: var(--muted); margin: 0 0 .75rem; }
+    .count strong{ color: var(--accent); }
+
+    .feed{ display: flex; flex-direction: column; gap: .65rem; }
+    .state{ text-align: center; padding: 4rem 1rem; color: var(--muted); font-family: var(--fm); font-size: .9rem; }
+    .spinner{ display: inline-block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bdr); border-top-color: var(--accent); animation: spin .7s linear infinite; margin-bottom: .75rem; }
+    @keyframes spin{ to { transform: rotate(360deg); } }
+
+    .section-heading{
+      margin-top: .35rem;
+      font-family: var(--fm);
+      font-size: .78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .entry{
+      display: grid;
+      grid-template-columns: 4px 1fr auto;
+      background: var(--surf);
+      border: 1px solid var(--bdr2);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: border-color .15s, background .15s;
+      cursor: pointer;
+    }
+    .entry:hover{ border-color: var(--bdr); background: var(--surf2); }
+    .strip{ background: var(--dim); }
+    .entry.urgent .strip{ background: var(--urgent); }
+    .entry.plan .strip{ background: var(--plan); }
+    .entry.radar .strip{ background: var(--radar); }
+    .entry.expired .strip{ background: var(--dim); }
+
+    .entry-body{ padding: 1.05rem 1.2rem; min-width: 0; }
+    .entry-title{
+      font-family: var(--fd);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: .35rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .entry-desc{
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: .7rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meta{ display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+    .badge{
+      font-family: var(--fm);
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .18rem .55rem;
+      border-radius: 6px;
+      border: 1px solid;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    .b-urgent{ color: var(--urgent); background: var(--urgent-bg); border-color: var(--urgent-bdr); }
+    .b-plan{ color: var(--plan); background: var(--plan-bg); border-color: var(--plan-bdr); }
+    .b-radar{ color: var(--radar); background: var(--radar-bg); border-color: var(--radar-bdr); }
+    .b-exp{ color: var(--exp); background: var(--exp-bg); border-color: var(--exp-bdr); }
+
+    .tag{
+      font-family: var(--fm);
+      font-size: .72rem;
+      padding: .18rem .55rem;
+      border-radius: 6px;
+      border: 1px solid var(--bdr2);
+      background: rgba(139,148,158,.06);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .source{ color: var(--accent); border-color: rgba(88,166,255,.22); background: rgba(88,166,255,.08); }
+
+    .entry-right{
+      padding: 1.05rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: .35rem;
+      min-width: 140px;
+      border-left: 1px solid var(--bdr2);
+    }
+    .right-date{ font-family: var(--fm); font-size: .74rem; color: var(--dim); text-align: right; }
+    .deadline{
+      font-family: var(--fm);
+      font-size: .74rem;
+      color: var(--urgent);
+      background: var(--urgent-bg);
+      border: 1px solid var(--urgent-bdr);
+      border-radius: 8px;
+      padding: .25rem .55rem;
+      text-align: right;
+    }
+
+    @media (max-width: 900px){
+      .stats{ grid-template-columns: repeat(2,1fr); }
+      .hero-right{ align-items: flex-start; }
+    }
+    @media (max-width: 640px){
+      .page{ padding: 1.6rem 1.05rem 3rem; }
+      .topnav{ padding: 0 1.05rem; }
+      .hero-title{ font-size: 1.65rem; }
+      .entry{ grid-template-columns: 4px 1fr; }
+      .entry-right{
+        grid-column: 2;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        min-width: 0;
+        border-left: none;
+        border-top: 1px solid var(--bdr2);
+        padding: .75rem 1.05rem;
+      }
+      .right-date{ text-align: left; }
+      .deadline{ margin-left: auto; }
+      .search-wrap{ min-width: 0; width: 100%; margin-left: 0; flex-basis: 100%; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="header">
-  <div class="logo-row">
-    <div class="logo-icon">🎓</div>
-    <div>
-      <div class="site-title">UAE Education Change Tracker</div>
-      <div class="site-sub">Live regulatory & policy updates for the education sector</div>
+  <nav class="topnav">
+    <a class="brand" href="./">
+      <span class="brand-badge">🎓</span>
+      UAE Education Tracker
+    </a>
+    <div class="toplinks">
+      <a href="#" id="open-api">API</a>
+      <a href="https://github.com/BuildingTHEITGUY/uae-edu-tracker" target="_blank" rel="noreferrer">GitHub</a>
     </div>
-  </div>
-  <div class="ae-flag"><span></span> United Arab Emirates — Higher Secondary & University</div>
-</div>
+  </nav>
 
-<div class="stats-bar">
-  <div class="stat urgent"><div class="stat-num" id="cnt-urgent">0</div><div class="stat-label">🔴 Urgent</div></div>
-  <div class="stat plan"><div class="stat-num" id="cnt-plan">0</div><div class="stat-label">🟡 Plan Now</div></div>
-  <div class="stat radar"><div class="stat-num" id="cnt-radar">0</div><div class="stat-label">🟢 On Radar</div></div>
-  <div class="stat expired"><div class="stat-num" id="cnt-expired">0</div><div class="stat-label">⚫ Expired</div></div>
-</div>
-
-<div class="update-ticker">
-  <div class="pulse"></div>
-  <span>Auto-updates every 4 hours · Last sync: <span id="last-sync">a few seconds ago</span> · Data from MoE, CAA, KHDA, ADEK, WAM</span>
-</div>
-
-<div class="profile-bar">
-  <span class="profile-label">My profile:</span>
-  <span class="ptag active" data-prof="all">All institutions</span>
-  <span class="ptag" data-prof="federal">Federal university</span>
-  <span class="ptag" data-prof="private">Private university</span>
-  <span class="ptag" data-prof="khda">KHDA (Dubai)</span>
-  <span class="ptag" data-prof="adek">ADEK (Abu Dhabi)</span>
-  <span class="ptag" data-prof="k12">Higher secondary / K-12</span>
-</div>
-
-<div class="toolbar">
-  <div class="search-wrap">
-    <span class="search-icon">🔍</span>
-    <input type="text" id="search" placeholder="Search updates, policies, deadlines…" oninput="render()">
-  </div>
-  <div class="filter-chips">
-    <span class="chip active-all" data-filter="all" onclick="setFilter('all')">All</span>
-    <span class="chip" data-filter="urgent" onclick="setFilter('urgent')">🔴 Urgent</span>
-    <span class="chip" data-filter="plan" onclick="setFilter('plan')">🟡 Plan Now</span>
-    <span class="chip" data-filter="radar" onclick="setFilter('radar')">🟢 On Radar</span>
-    <span class="chip" data-filter="expired" onclick="setFilter('expired')">⚫ Expired</span>
-  </div>
-</div>
-
-<div id="error" class="error-box"></div>
-
-<div id="feed" class="feed"></div>
-
-<script>
-const API_BASE = 'https://uae-edu-tracker-worker.buildingtheitguy.workers.dev';
-const UPDATES_URL = `${API_BASE}/api/updates`;
-
-let DATA = [];
-let loading = true;
-let loadError = null;
-
-let activeFilter='all', activeProf='all';
-
-function setError(msg){
-  const el=document.getElementById('error');
-  if(!msg){
-    el.style.display='none';
-    el.innerHTML='';
-    return;
-  }
-  el.style.display='block';
-  el.innerHTML = `
-    <strong>Couldn’t load updates.</strong><div style="margin-top:6px;line-height:1.5;color:#ffcccc">${escapeHtml(msg)}</div>
-    <div class="error-actions">
-      <button class="btn" onclick="loadData()">Retry</button>
-      <a class="btn" href="${UPDATES_URL}" target="_blank" rel="noreferrer">Open API</a>
-    </div>
-  `;
-}
-
-function escapeHtml(s){
-  return (s||'').toString().replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-
-async function loadData(){
-  loading = true;
-  loadError = null;
-  setError(null);
-  render();
-  try{
-    const res = await fetch(UPDATES_URL, { headers: { 'Accept': 'application/json' } });
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    DATA = Array.isArray(json.items) ? json.items : [];
-    document.getElementById('last-sync').textContent = json.lastSync ? new Date(json.lastSync).toLocaleString() : 'unknown';
-  }catch(err){
-    loadError = err?.message || 'Unknown error';
-    setError(loadError);
-    DATA = [];
-  }finally{
-    loading = false;
-    render();
-  }
-}
-
-function setFilter(f){
-  activeFilter=f;
-  document.querySelectorAll('.chip').forEach(c=>{
-    c.className='chip';
-    if(c.dataset.filter===f) c.classList.add('active-'+f);
-  });
-  render();
-}
-
-document.querySelectorAll('.ptag').forEach(p=>{
-  p.addEventListener('click',()=>{
-    document.querySelectorAll('.ptag').forEach(x=>x.classList.remove('active'));
-    p.classList.add('active');
-    activeProf=p.dataset.prof;
-    render();
-  });
-});
-
-function render(){
-  const q=(document.getElementById('search').value||'').toLowerCase();
-  const feed=document.getElementById('feed');
-  if(loading){
-    feed.innerHTML = `<div class="loading"><div class="spinner"></div>Loading updates…</div>`;
-    document.getElementById('cnt-urgent').textContent='0';
-    document.getElementById('cnt-plan').textContent='0';
-    document.getElementById('cnt-radar').textContent='0';
-    document.getElementById('cnt-expired').textContent='0';
-    return;
-  }
-  if(loadError){
-    feed.innerHTML = `<div class="no-results">No data loaded yet.</div>`;
-    document.getElementById('cnt-urgent').textContent='0';
-    document.getElementById('cnt-plan').textContent='0';
-    document.getElementById('cnt-radar').textContent='0';
-    document.getElementById('cnt-expired').textContent='0';
-    return;
-  }
-
-  let items=DATA.filter(d=>{
-    if(activeFilter!=='all'&&d.urgency!==activeFilter) return false;
-    if(activeProf!=='all'&&!d.prof.includes(activeProf)&&!d.prof.includes('all')) return false;
-    const body=(d.body||'').toLowerCase();
-    const tags=(d.tags||[]).join(' ').toLowerCase();
-    if(q&&!d.title.toLowerCase().includes(q)&&!body.includes(q)&&!tags.includes(q)) return false;
-    return true;
-  });
-  const order=['urgent','plan','radar','expired'];
-  items.sort((a,b)=>order.indexOf(a.urgency)-order.indexOf(b.urgency));
-  document.getElementById('cnt-urgent').textContent=DATA.filter(d=>d.urgency==='urgent').length;
-  document.getElementById('cnt-plan').textContent=DATA.filter(d=>d.urgency==='plan').length;
-  document.getElementById('cnt-radar').textContent=DATA.filter(d=>d.urgency==='radar').length;
-  document.getElementById('cnt-expired').textContent=DATA.filter(d=>d.urgency==='expired').length;
-  const labels={urgent:'🔴 Urgent — action required',plan:'🟡 Plan Now — review within 90–180 days',radar:'🟢 On Radar — informational',expired:'⚫ Expired — for reference'};
-  if(!items.length){feed.innerHTML='<div class="no-results">No updates match your current filters.</div>';return;}
-  let html='', lastUrgency='';
-  items.forEach(d=>{
-    if(d.urgency!==lastUrgency){html+=`<div class="section-heading">${labels[d.urgency]}</div>`;lastUrgency=d.urgency;}
-    html+=`<div class="card ${d.urgency}" onclick="window.open('${(d.link||'').replace(/'/g,"\\'")}', '_blank')">
-      <div class="card-top">
-        <span class="badge ${d.urgency}"><span class="badge-dot"></span>${{urgent:'URGENT',plan:'PLAN NOW',radar:'ON RADAR',expired:'EXPIRED'}[d.urgency]}</span>
-        <div class="card-content">
-          <div class="card-title">${d.title}</div>
-          <div class="card-body">${d.body}</div>
-          <div class="card-meta">
-            <span class="meta-source">${d.source}</span>
-            ${d.tags.map(t=>`<span class="meta-tag">${t}</span>`).join('')}
-            ${d.deadline?`<span class="deadline-pill">⏰ ${d.deadline}</span>`:''}
-            <span class="meta-date">${d.date}</span>
-          </div>
+  <div class="page">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="flag" aria-hidden="true"></div>
+        <div>
+          <div class="hero-title">UAE Education Change Tracker</div>
+          <div class="hero-sub">Live regulatory &amp; policy updates for the education sector</div>
         </div>
       </div>
-    </div>`;
-  });
-  feed.innerHTML=html;
-}
+      <div class="hero-right">
+        <div class="pill">Last sync: <span id="last-sync">Loading…</span></div>
+        <div class="live"><span class="dot"></span>Auto-refreshes every 4 hours</div>
+      </div>
+    </div>
 
-loadData();
-</script>
+    <div class="stats" id="stats">
+      <div class="stat-card u" data-urg="urgent"><div class="stat-num" id="cnt-urgent">0</div><div class="stat-lbl">🔴 Urgent</div></div>
+      <div class="stat-card p" data-urg="plan"><div class="stat-num" id="cnt-plan">0</div><div class="stat-lbl">🟡 Plan now</div></div>
+      <div class="stat-card r" data-urg="radar"><div class="stat-num" id="cnt-radar">0</div><div class="stat-lbl">🟢 On radar</div></div>
+      <div class="stat-card e" data-urg="expired"><div class="stat-num" id="cnt-expired">0</div><div class="stat-lbl">⚫ Expired</div></div>
+    </div>
+
+    <div class="controls">
+      <button class="fbtn active" data-filter="all">All</button>
+      <button class="fbtn" data-filter="urgent">🔴 Urgent</button>
+      <button class="fbtn" data-filter="plan">🟡 Plan</button>
+      <button class="fbtn" data-filter="radar">🟢 Radar</button>
+      <button class="fbtn" data-filter="expired">⚫ Expired</button>
+
+      <label class="toggle" title="Hide expired items unless Expired filter is active">
+        <input type="checkbox" id="hide-expired" checked />
+        Hide expired
+      </label>
+
+      <div class="search-wrap">
+        <input class="search-input" type="text" id="search" placeholder="Search updates, policies, deadlines…" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="profiles" id="profiles">
+      <span class="ptag active" data-prof="all">All institutions</span>
+      <span class="ptag" data-prof="federal">Federal university</span>
+      <span class="ptag" data-prof="private">Private university</span>
+      <span class="ptag" data-prof="khda">KHDA (Dubai)</span>
+      <span class="ptag" data-prof="adek">ADEK (Abu Dhabi)</span>
+      <span class="ptag" data-prof="k12">Higher secondary / K-12</span>
+    </div>
+
+    <div id="error" class="error-box"></div>
+
+    <div class="count" id="count" style="display:none">
+      Showing <strong id="shown">0</strong> of <strong id="total">0</strong> updates
+    </div>
+
+    <div id="feed" class="feed">
+      <div class="state"><div class="spinner"></div><br/>Fetching updates…</div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    const API_BASE = 'https://uae-edu-tracker-worker.buildingtheitguy.workers.dev';
+    const UPDATES_URL = `${API_BASE}/api/updates`;
+
+    let DATA = [];
+    let loading = true;
+    let loadError = null;
+
+    let activeFilter = 'all';
+    let activeProf = 'all';
+    let hideExpired = true;
+
+    const urgencyOrder = ['urgent','plan','radar','expired'];
+    const urgencyLabel = {
+      urgent: '🔴 Urgent — action required',
+      plan: '🟡 Plan now — review soon',
+      radar: '🟢 On radar — informational',
+      expired: '⚫ Expired — for reference'
+    };
+
+    function escapeHtml(s){
+      return (s||'').toString().replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function setError(msg){
+      const el = document.getElementById('error');
+      if(!msg){
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      el.style.display = 'block';
+      el.innerHTML = `
+        <strong>Couldn’t load updates.</strong>
+        <div style="margin-top:6px;line-height:1.5;color:#ffd1cf">${escapeHtml(msg)}</div>
+        <div class="error-actions">
+          <button class="btn" id="retry">Retry</button>
+          <a class="btn" href="${UPDATES_URL}" target="_blank" rel="noreferrer">Open API</a>
+        </div>
+      `;
+      const retry = document.getElementById('retry');
+      if(retry) retry.addEventListener('click', loadData);
+    }
+
+    function normUrg(u){
+      if(u === 'expired') return 'expired';
+      if(u === 'urgent') return 'urgent';
+      if(u === 'plan') return 'plan';
+      return 'radar';
+    }
+
+    function setActiveFilter(next){
+      activeFilter = next;
+      document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('active', b.dataset.filter === next));
+      document.querySelectorAll('.stat-card').forEach(c => c.classList.toggle('active', c.dataset.urg === next && next !== 'all'));
+      render();
+    }
+
+    function updateCounts(){
+      const c = { urgent:0, plan:0, radar:0, expired:0 };
+      DATA.forEach(d => { c[normUrg(d.urgency)]++; });
+      document.getElementById('cnt-urgent').textContent = String(c.urgent);
+      document.getElementById('cnt-plan').textContent = String(c.plan);
+      document.getElementById('cnt-radar').textContent = String(c.radar);
+      document.getElementById('cnt-expired').textContent = String(c.expired);
+    }
+
+    function itemMatchesProfile(d){
+      const prof = Array.isArray(d.prof) ? d.prof : [];
+      if(activeProf === 'all') return true;
+      if(prof.includes(activeProf)) return true;
+      if(prof.includes('all')) return true;
+      return false;
+    }
+
+    function itemMatchesSearch(d, q){
+      if(!q) return true;
+      const title = (d.title || '').toLowerCase();
+      const body = (d.body || '').toLowerCase();
+      const tags = (Array.isArray(d.tags) ? d.tags.join(' ') : '').toLowerCase();
+      return title.includes(q) || body.includes(q) || tags.includes(q);
+    }
+
+    function getFiltered(){
+      const q = (document.getElementById('search').value || '').toLowerCase().trim();
+      return DATA
+        .filter(d => itemMatchesProfile(d))
+        .filter(d => {
+          const u = normUrg(d.urgency);
+          if(hideExpired && u === 'expired' && activeFilter !== 'expired') return false;
+          if(activeFilter !== 'all' && u !== activeFilter) return false;
+          return true;
+        })
+        .filter(d => itemMatchesSearch(d, q))
+        .sort((a,b) => urgencyOrder.indexOf(normUrg(a.urgency)) - urgencyOrder.indexOf(normUrg(b.urgency)));
+    }
+
+    function badgeClass(u){
+      if(u === 'urgent') return 'b-urgent';
+      if(u === 'plan') return 'b-plan';
+      if(u === 'expired') return 'b-exp';
+      return 'b-radar';
+    }
+
+    function entryHTML(d){
+      const u = normUrg(d.urgency);
+      const title = escapeHtml(d.title || '(untitled)');
+      const body = escapeHtml(d.body || '');
+      const source = escapeHtml(d.source || 'Unknown');
+      const date = escapeHtml(d.date || '');
+      const deadline = d.deadline ? escapeHtml(d.deadline) : '';
+      const tags = Array.isArray(d.tags) ? d.tags.slice(0, 8) : [];
+      const safeLink = (d.link || '').toString();
+
+      const tagHtml = tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+
+      return `
+        <div class="entry ${u}" role="link" tabindex="0" data-link="${encodeURIComponent(safeLink)}">
+          <div class="strip"></div>
+          <div class="entry-body">
+            <div class="entry-title">${title}</div>
+            <div class="entry-desc">${body}</div>
+            <div class="meta">
+              <span class="badge ${badgeClass(u)}">${u}</span>
+              <span class="tag source">${source}</span>
+              ${tagHtml}
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="right-date">${date}</div>
+            ${deadline ? `<div class="deadline">⏰ ${deadline}</div>` : ``}
+          </div>
+        </div>
+      `;
+    }
+
+    function wireEntryClicks(){
+      document.querySelectorAll('.entry').forEach(el => {
+        const encoded = el.getAttribute('data-link') || '';
+        const open = () => {
+          if(!encoded) return;
+          let link = '';
+          try { link = decodeURIComponent(encoded); } catch { link = encoded; }
+          if(link) window.open(link, '_blank', 'noopener');
+        };
+        el.addEventListener('click', open);
+        el.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+      });
+    }
+
+    function render(){
+      const feed = document.getElementById('feed');
+      if(loading){
+        feed.innerHTML = `<div class="state"><div class="spinner"></div><br/>Fetching updates…</div>`;
+        document.getElementById('count').style.display = 'none';
+        return;
+      }
+      if(loadError){
+        feed.innerHTML = `<div class="state">No data loaded yet.</div>`;
+        document.getElementById('count').style.display = 'none';
+        return;
+      }
+
+      const items = getFiltered();
+      document.getElementById('shown').textContent = String(items.length);
+      document.getElementById('total').textContent = String(DATA.length);
+      document.getElementById('count').style.display = 'block';
+
+      if(!items.length){
+        feed.innerHTML = `<div class="state">No updates match your current filters.</div>`;
+        return;
+      }
+
+      let html = '';
+      let lastU = '';
+      for(const d of items){
+        const u = normUrg(d.urgency);
+        if(u !== lastU){
+          html += `<div class="section-heading">${escapeHtml(urgencyLabel[u] || u)}</div>`;
+          lastU = u;
+        }
+        html += entryHTML(d);
+      }
+      feed.innerHTML = html;
+      wireEntryClicks();
+    }
+
+    async function loadData(){
+      loading = true;
+      loadError = null;
+      setError(null);
+      render();
+      try{
+        const res = await fetch(UPDATES_URL, { headers: { 'Accept': 'application/json' } });
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        DATA = Array.isArray(json.items) ? json.items : [];
+        updateCounts();
+        document.getElementById('last-sync').textContent = json.lastSync ? new Date(json.lastSync).toLocaleString() : 'unknown';
+        document.getElementById('open-api').setAttribute('href', UPDATES_URL);
+      }catch(err){
+        loadError = err && err.message ? err.message : 'Unknown error';
+        DATA = [];
+        updateCounts();
+        document.getElementById('last-sync').textContent = 'failed';
+        setError(loadError);
+      }finally{
+        loading = false;
+        render();
+      }
+    }
+
+    document.querySelectorAll('.fbtn').forEach(b => b.addEventListener('click', () => setActiveFilter(b.dataset.filter)));
+    document.querySelectorAll('.stat-card').forEach(c => c.addEventListener('click', () => {
+      const u = c.dataset.urg;
+      if(activeFilter === u) setActiveFilter('all');
+      else setActiveFilter(u);
+    }));
+    document.querySelectorAll('.ptag').forEach(p => p.addEventListener('click', () => {
+      document.querySelectorAll('.ptag').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      activeProf = p.dataset.prof || 'all';
+      render();
+    }));
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('hide-expired').addEventListener('change', (e) => { hideExpired = !!e.target.checked; render(); });
+
+    loadData();
+  })();
+  </script>
 </body>
 </html>
